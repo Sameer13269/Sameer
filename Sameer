@@ -1,0 +1,95 @@
+; ==========================================
+; Remote Area Resource Database
+; emu8086 (8086 Assembly Language)
+; ==========================================
+
+.model small
+.stack 100h
+
+.data
+; ---------------- MENU ----------------
+menu db 13,10
+     db "1. Display Records",13,10
+     db "2. Add Record",13,10
+     db "3. Show Totals",13,10
+     db "4. Exit",13,10
+     db "Choice: $"
+
+; ------------ RECORDS -----------------
+records db 13,10
+        db "Sr  Name     Fam  Water  Flour  Pulses",13,10
+        db "1   Ali      5    60     20     5",13,10
+        db "2   Hassan   8    80     30     8",13,10
+        db "3   Akram    6    70     15     6",13,10,'$'
+
+; ------------ TOTALS ------------------
+total_msg db 13,10,"TOTALS (Pre-calculated)",13,10
+          db "Families: 19",13,10
+          db "Water: 210 Liters",13,10
+          db "Flour: 65 Kg",13,10
+          db "Pulses: 19 Kg",13,10,'$'
+
+add_msg db 13,10,"Add Record Feature (Demo Only)",13,10,'$'
+invalid_msg db 13,10,"Invalid Choice!",13,10,'$'
+
+choice db ?
+
+.code
+main proc
+    mov ax, @data
+    mov ds, ax
+
+menu_loop:
+    ; Show menu
+    mov ah, 09h
+    lea dx, menu
+    int 21h
+
+    ; Read choice
+    mov ah, 01h
+    int 21h
+    mov choice, al
+
+    cmp choice, '1'
+    je display_records
+    cmp choice, '2'
+    je add_record
+    cmp choice, '3'
+    je show_totals
+    cmp choice, '4'
+    je exit_program
+
+    ; Invalid option
+    mov ah, 09h
+    lea dx, invalid_msg
+    int 21h
+    jmp menu_loop
+
+; -------- Display Records ----------
+display_records:
+    mov ah, 09h
+    lea dx, records
+    int 21h
+    jmp menu_loop
+
+; -------- Add Record (Demo) --------
+add_record:
+    mov ah, 09h
+    lea dx, add_msg
+    int 21h
+    jmp menu_loop
+
+; -------- Show Totals --------------
+show_totals:
+    mov ah, 09h
+    lea dx, total_msg
+    int 21h
+    jmp menu_loop
+
+; -------- Exit ---------------------
+exit_program:
+    mov ah, 4Ch
+    int 21h
+
+main endp
+end main
